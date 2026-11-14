@@ -1,9 +1,9 @@
-Nom du Projet : SmartDormoy
-Version Archivée : V2.03.11.010 (Fixée au 03/11/2026)
-Cible Pédagogique : Systèmes Embarqués, IoT, Protocoles sans fil et Interfaces Graphiques Actives.
+**Nom du Projet** : SmartDormoy
+**Version Archivée **: V2.03.11.010 (Fixée au 03/11/2026)
+**Cible Pédagogique** : Systèmes Embarqués, IoT, Protocoles sans fil et Interfaces Graphiques Actives.
 
-1. Fiche d'Environnement Logique & Matériel
-Matériel (Hardware)
+### 1. Fiche d'Environnement Logique & Matériel
+> Matériel (Hardware)
 Microcontrôleur principal : Carte ESP32-2432S028R (famille dite "Cheap Yellow Display" ou CYD).
 Écran : LCD TFT 2.8 pouces (Résolution 320x240 pixels), piloté par le contrôleur graphique ILI9341 (via SPI matériel).
 Contrôleur Tactile : Puce résistive XPT2046 interfacée sur son propre bus SPI logiciel/matériel partagé.
