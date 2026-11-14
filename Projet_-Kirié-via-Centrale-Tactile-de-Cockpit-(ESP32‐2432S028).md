@@ -42,3 +42,6 @@ Cible : Affichage en temps réel des températures issues des sondes étanches D
 * Bouton 4 : [ ⚓ ACCOSTAGE ] (Bottom-Droite)
 Rôle : Active l'aide à la manœuvre de port et de quai.
 Cible : Analyse de la distance relative aux structures par ultrasons ou laser et surveillance des contraintes de tension sur les amarres.
+
+### 4. Déploiement et Code de Référence (Matrice Tactile)
+Pour compiler et injecter ce menu à 4 quadrants depuis le Terminal Linux de ChromeOS sans ouvrir aucun IDE
