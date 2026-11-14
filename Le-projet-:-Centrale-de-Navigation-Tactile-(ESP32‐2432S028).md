@@ -11,5 +11,5 @@ Contrôleur Graphique (TFT ILI9341) : MOSI = GPIO 13, SCLK = GPIO 14, CS = GPIO 
 Rétroéclairage (Backlight) : GPIO 21 (doit être mis à l'état HAUT pour allumer l'écran).
 Buzzer d'Alerte Embarqué : GPIO 4 (utilisé pour les signaux sonores asynchrones d'évitement de collision).
 
-# 3. Logiciel
+### 3. Logiciel
 La programmation de l'écran CYD s'effectue via PlatformIO Core (CLI) depuis le Terminal Linux du Chromebook pour s'assurer une compilation rapide sans crash graphique
