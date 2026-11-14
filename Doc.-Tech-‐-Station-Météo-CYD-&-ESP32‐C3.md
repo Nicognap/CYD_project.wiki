@@ -57,3 +57,12 @@ Note : L'avertissement #warning TOUCH_CS pin not defined émis par TFT_eSPI lors
     * Ajout d'une boucle de vidage du buffer tactile (while(ts.touched())) lors de l'ouverture du scan pour éliminer l'appui résiduel de l'écran d'accueil.
     * Ajout d'un verrou temporel anti-rebond (tempsAffichageScan) d'une seconde pour empêcher le menu de se refermer instantanément à cause de la nature bloquante de WiFi.scanNetworks().
     * Isolation du rafraîchissement d'écran ESP-NOW : la réception de trames de la C3 ne réinitialise plus l'affichage si l'utilisateur navigue en dehors de l'accueil.
+
+### 5. Scénario
+* Scénarios de la pile intelligente (Gestion de la jauge et de l'USB)
+  * USB branché (LED orange éteinte après quelques minutes) : La jauge de niveau et le texte du pourcentage disparaissent complètement. Un éclair clignotant seul [⚡] s'affiche au centre de la pile.
+  * USB débranché (Sur batterie seule) : L'éclair disparaît instantanément. La pile affiche ses barres de niveau géométriques fixes selon la tension calculée sur le GPIO 1 (Ratio diviseur matériel exact de 4.9) :
+    * Si batterie > 75 % : 4 barres s'affichent.
+    * Si batterie >= 50 % : 2 barres s'affichent (mi-chemin).
+    * Si batterie < 11 % : Le texte d'alerte BATT: xx% surgit à l'écran et le contour de la pile clignote pour forcer l'attention.
+
