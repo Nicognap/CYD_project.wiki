@@ -1,0 +1,57 @@
+***********************************************************
+*   🏷️ Version Stable : NicoMouk V1.31.10.015 (2026)      *
+***********************************************************
+
+Statut : Écran Tactile Résistif OK | Affichage M@C OK | Communication ESP-NOW active
+
+### 1.  Fiche Matériel (Hardware)
+
+
+* Module Réception & Affichage : CYD (Cheap Yellow Display)
+
+• Référence exacte : ESP32-2432S028R (Version Dalle Résistive)
+• Écran : 2.8 pouces TFT LCD, Résolution 320x240 pixels, Driver ILI9341
+• Contrôleur Tactile : Résistif, Puce XPT2046
+• Microcontrôleur : ESP32 Room 32D (Dual Core)
+
+* Module Émetteur (Sonde)
+
+• Référence : ESP32-C3 Super Mini
+• Capteur associé : Capteur de Température et d'Humidité (Sonde DHT ou similaire)
+
+### 2. Configuration du Bus SPI & Brochage Spécifique (CYD)
+
+Le problème majeur résolu sur cette version concerne le partage du bus SPI. L'écran TFT et la dalle tactile possèdent des broches physiques déportées. Le code réinitialise le bus matériel secondaire avant de lier la bibliothèque tactile.
+
+Fonction Tactile	Broche GPIO (ESP32)	Rôle Matériel
+TOUCH_CS	GPIO 33	Sélection du composant tactile (Chip Select)
+TOUCH_IRQ	GPIO 36	Signal d'interruption (Détection de l'appui)
+TOUCH_MOSI	GPIO 32	Envoi de données SPI
+TOUCH_MISO	GPIO 39	Réception de données SPI
+TOUCH_CLK	GPIO 25	Horloge du bus SPI tactile
+TFT_BL	GPIO 21	Rétroéclairage de l'écran (Backlight - Actif HIGH)
+
+
+### 3. Configuration de l'environnement (PlatformIO)
+
+Dépendances requises dans le fichier platformio.ini du projet CYD :
+`ini`
+`[env:esp32-2432S028R]`
+`platform = espressif32`
+`board = esp32-2432S028R`
+`framework = arduino`
+`monitor_speed = 115200`
+`lib_deps =`
+    `TFT_eSPI @ 2.5.43`
+    `PaulStoffregen/XPT2046_Touchscreen @ 0.0.0-alpha+sha.26b691b2c8`
+
+Note : L'avertissement #warning TOUCH_CS pin not defined émis par TFT_eSPI lors de la compilation est normal et sans impact, la gestion tactile ayant été déportée sur la bibliothèque dédiée de Paul Stoffregen.
+
+### 4. Journal des correctifs appliqués (Historique de débogage)
+
+1. Affichage Éphémère de la M@C : Déplacement de WiFi.mode(WIFI_STA) au tout début du setup(). Sans cela, la fonction réseau de l'ESP32 renvoyait une chaîne vide ou bloquait l'affichage graphique initial.
+2. Déblocage du Tactile : Remplacement de la routine de lecture SPI brute par l'usage de la bibliothèque standard XPT2046_Touchscreen. Initialisation des broches via SPI.begin(CLK, MISO, MOSI, CS) avant de lancer ts.begin().
+3. Stabilité du Menu Scan Wi-Fi :
+	• Ajout d'une boucle de vidage du buffer tactile (while(ts.touched())) lors de l'ouverture du scan pour éliminer l'appui résiduel de l'écran d'accueil.
+	• Ajout d'un verrou temporel anti-rebond (tempsAffichageScan) d'une seconde pour empêcher le menu de se refermer instantanément à cause de la nature bloquante de WiFi.scanNetworks().
+	• Isolation du rafraîchissement d'écran ESP-NOW : la réception de trames de la C3 ne réinitialise plus l'affichage si l'utilisateur navigue en dehors de l'accueil.
