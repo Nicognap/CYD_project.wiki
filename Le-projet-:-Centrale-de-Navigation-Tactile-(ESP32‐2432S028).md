@@ -13,3 +13,7 @@ Contrairement aux modules OLED, l'écran couleur LCD et son rétroéclairage son
 
 ### 3. Logiciel
 La programmation de l'écran CYD s'effectue via PlatformIO Core (CLI) depuis le Terminal Linux du Chromebook pour s'assurer une compilation rapide sans crash graphique
+
+### 4. Affichage
+L'affichage exploite la totalité des 320x240 pixels en orientation horizontale (Rotation 1) [1.2]. L'interface graphique implémente un système de rendu intelligent : l'écran ne redessine les objets graphiques et les lignes de texte que si une donnée change, éliminant ainsi 100 % du scintillement (flicker) [1.2].
+
