@@ -17,11 +17,13 @@ La compilation et l'injection du programme s'effectuent via PlatformIO Core (CLI
 
 ### 3. Affichage et Navigation
 L'écran est configuré en orientation horizontale (Rotation 1, résolution 320x240 pixels). L'interface utilisateur est découpée en deux phases distinctes : le démarrage système et l'aiguillage tactile.
+
 🦎 Écran de Démarrage (Boot-Screen AXOLOTL)
 À la mise sous tension de la centrale, le programme efface l'écran en noir profond et affiche une animation d'initialisation :
 * Visuel central : Rendu graphique textuel ou logo vectoriel de l'AXOLOTL.
 * Signature basse : Le rappel de version clignote au centre : NicoMouk V2.2 2026.
 * Stroboscope : La LED de la carte flashe durant 3 secondes pour valider le chargement des pilotes de la dalle tactile, du bus I2C et de la puce LoRa.
+
 🎛️ Le Menu Principal (Les 4 Quadrants Tactiles)
 Une fois l'initialisation terminée, l'écran se divise en 4 boutons rectangulaires égaux (160x120 pixels chacun). Chaque bouton fait office d'interrupteur tactile redirigeant vers son sous-programme dédié
 
