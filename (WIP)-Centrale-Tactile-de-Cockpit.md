@@ -3,8 +3,8 @@ Ce module sert d'interface tactile couleur principale (Cheap Yellow Display) à 
 
 ### 1. Matériel
 Composants principaux de l'unité centrale :
-* ESP32-2432S028 (CYD) : Écran couleur LCD TFT de 2,8 pouces (Résolution 320x240 pixels), équipé d'un contrôleur graphique ILI9341 et d'une dalle tactile résistive XPT2046 intégrée.
-* Module Radio Récepteur LoRa (EBYTE E220-900T22D) : Interconnecté sur les broches série étendues de l'ESP32 pour intercepter les trames des balises distantes (Météo, Moteur, Amarrage).
+* [ESP32-2432S028](https://www.amazon.fr/dp/B0D2HDT5QR?ref=ppx_yo2ov_dt_b_fed_asin_title) (CYD) : Écran couleur LCD TFT de 2,8 pouces (Résolution 320x240 pixels), équipé d'un contrôleur graphique ILI9341 et d'une dalle tactile résistive XPT2046 intégrée.
+* Module Radio Récepteur LoRa [EBYTE E220-900T22D](https://www.amazon.fr/dp/B0G2BSFZF3?ref=ppx_yo2ov_dt_b_fed_asin_title) : Interconnecté sur les broches série étendues de l'ESP32 pour intercepter les trames des balises distantes (Météo, Moteur, Amarrage).
 * Alimentation stable 5V DC / 1A : Branchée via le connecteur USB-C natif de la carte.
 
 Câblage des Broches de l'Écran Tactile Couleur
@@ -26,6 +26,7 @@ L'écran est configuré en orientation horizontale (Rotation 1, résolution 320x
 
 🎛️ Le Menu Principal (Les 4 Quadrants Tactiles)
 Une fois l'initialisation terminée, l'écran se divise en 4 boutons rectangulaires égaux (160x120 pixels chacun). Chaque bouton fait office d'interrupteur tactile redirigeant vers son sous-programme dédié
+
 
 📦 Cartographie et comportement des redirections du Menu :
 * Bouton 1 : [ 📡 AIS ] (Top-Gauche)
