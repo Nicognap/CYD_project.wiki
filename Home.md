@@ -11,5 +11,5 @@ Welcome to the CYD_project wiki!
 > > 1. [Le projet](https://github.com/Nicognap/CYD_project/wiki/Le-projet-:-Centrale-de-Navigation-Tactile-(ESP32%E2%80%902432S028))
 > > 2. [Fiche Technique](https://github.com/Nicognap/CYD_project/wiki/Fiche-Technique-&-Historique-du-Micrologiciel)
 > > 3. [SmartDORMOY](https://github.com/Nicognap/CYD_project/wiki/Documentation-Technique-%E2%80%90-Station-M%C3%A9t%C3%A9o-CYD-&-ESP32%E2%80%90C3)
-> > 4. [Doc. Techn SmartDORMOY](https://github.com/Nicognap/CYD_project/wiki/Documentation-Technique-%E2%80%90-Station-M%C3%A9t%C3%A9o-CYD-&-ESP32%E2%80%90C3)
+> > 4. [Doc. Techn SmartDORMOY](https://github.com/Nicognap/CYD_project/wiki/Doc.-Tech-%E2%80%90-Station-M%C3%A9t%C3%A9o-CYD-&-ESP32%E2%80%90C3)
 > > 5. [KIRIE_Console de cockpit](https://github.com/Nicognap/CYD_project/wiki/(WIP)-Centrale-Tactile-de-Cockpit)
