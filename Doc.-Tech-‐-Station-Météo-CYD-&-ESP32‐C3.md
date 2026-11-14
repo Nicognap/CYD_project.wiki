@@ -9,15 +9,15 @@ Statut : Écran Tactile Résistif OK | Affichage M@C OK | Communication ESP-NOW 
 
 * Module Réception & Affichage : CYD (Cheap Yellow Display)
 
-• Référence exacte : ESP32-2432S028R (Version Dalle Résistive)
-• Écran : 2.8 pouces TFT LCD, Résolution 320x240 pixels, Driver ILI9341
-• Contrôleur Tactile : Résistif, Puce XPT2046
-• Microcontrôleur : ESP32 Room 32D (Dual Core)
+  * Référence exacte : [ESP32-2432S028R](https://www.amazon.fr/dp/B0D2HDT5QR?ref=ppx_yo2ov_dt_b_fed_asin_title) (Version Dalle Résistive)
+  * Écran : 2.8 pouces TFT LCD, Résolution 320x240 pixels, Driver ILI9341
+  * Contrôleur Tactile : Résistif, Puce XPT2046
+  * Microcontrôleur : ESP32 Room 32D (Dual Core)
 
 * Module Émetteur (Sonde)
 
-• Référence : [ESP32-C3 Super Mini](https://www.amazon.fr/dp/B0FKH478GK?ref=ppx_yo2ov_dt_b_fed_asin_title)
-• Capteur associé : Capteur de Température et d'Humidité ([Sonde DS18](https://www.amazon.fr/dp/B0GT3XBDXM?ref=ppx_yo2ov_dt_b_fed_asin_title) ou [Sonde BMP280](https://www.amazon.fr/dp/B0GZ3JS9PL?ref=ppx_yo2ov_dt_b_fed_asin_title)), et  [Capteur MPU6050](https://www.amazon.fr/dp/B0H1G5BCSY?ref=ppx_yo2ov_dt_b_fed_asin_title)
+  * Référence : [ESP32-C3 Super Mini](https://www.amazon.fr/dp/B0FKH478GK?ref=ppx_yo2ov_dt_b_fed_asin_title)
+  * Capteur associé : Capteur de Température et d'Humidité ([Sonde DS18](https://www.amazon.fr/dp/B0GT3XBDXM?ref=ppx_yo2ov_dt_b_fed_asin_title) ou [Sonde BMP280](https://www.amazon.fr/dp/B0GZ3JS9PL?ref=ppx_yo2ov_dt_b_fed_asin_title)), et  [Capteur MPU6050](https://www.amazon.fr/dp/B0H1G5BCSY?ref=ppx_yo2ov_dt_b_fed_asin_title)
 
 ### 2. Configuration du Bus SPI & Brochage Spécifique (CYD)
 
