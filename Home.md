@@ -10,3 +10,6 @@ Welcome to the CYD_project wiki!
 
 > > 1. [Le projet](https://github.com/Nicognap/CYD_project/wiki/Le-projet-:-Centrale-de-Navigation-Tactile-(ESP32%E2%80%902432S028))
 > > 2. [Fiche Technique](https://github.com/Nicognap/CYD_project/wiki/Fiche-Technique-&-Historique-du-Micrologiciel)
+> > 3. [text](https://github.com/Nicognap/CYD_project/wiki/Le-projet-:-Centrale-de-Navigation-Tactile-(ESP32%E2%80%902432S028))
+> > 4. [text](https://github.com/Nicognap/CYD_project/wiki/Le-projet-:-Centrale-de-Navigation-Tactile-(ESP32%E2%80%902432S028))
+> > 5. [text](https://github.com/Nicognap/CYD_project/wiki/Le-projet-:-Centrale-de-Navigation-Tactile-(ESP32%E2%80%902432S028))
