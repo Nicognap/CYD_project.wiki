@@ -25,3 +25,18 @@ L'écran est configuré en orientation horizontale (Rotation 1, résolution 320x
 🎛️ Le Menu Principal (Les 4 Quadrants Tactiles)
 Une fois l'initialisation terminée, l'écran se divise en 4 boutons rectangulaires égaux (160x120 pixels chacun). Chaque bouton fait office d'interrupteur tactile redirigeant vers son sous-programme dédié
 
+📦 Cartographie et comportement des redirections du Menu :
+* Bouton 1 : [ 📡 AIS ] (Top-Gauche)
+Rôle : Redirige vers l'affichage graphique du scope radar AIS.
+Cible : Calcul trigonométrique du CPA et azimut des cargos à proximité.
+
+* Bouton 2 : [ 🥷 DETECTION ] (Top-Droite)
+Rôle : Ouvre l'interface de surveillance de sécurité du voilier.
+Cible : Traitement de l'intrusion par la triple levée de doute : Ruban de pression de bordure de coffre + Radar mmWave + PaxCounter (compteur de smartphones).
+
+B* outon 3 : [ ⚙️ MOTEUR ] (Bottom-Gauche)
+Rôle : Centralise la sécurité mécanique et électrique du bloc moteur.
+Cible : Affichage en temps réel des températures issues des sondes étanches DS18B20 : Température du bloc moteur + Température intérieure du coffre moteur + Température du parc de batteries.
+* Bouton 4 : [ ⚓ ACCOSTAGE ] (Bottom-Droite)
+Rôle : Active l'aide à la manœuvre de port et de quai.
+Cible : Analyse de la distance relative aux structures par ultrasons ou laser et surveillance des contraintes de tension sur les amarres.
