@@ -1,14 +1,25 @@
-Welcome to the CYD_project wiki!
+**Bienvenue sur la documentation officielle de CYD_project !**
 
+_CYD_project_ est un projet d'exploration et de développement dédié à la conception d'interfaces homme-machine (IHM) embarquées. L'objectif est de transformer un module matériel compact et abordable — le microcontrôleur ESP32-2432S028 (surnommé Cheap Yellow Display ou CYD) — en de véritables terminaux intelligents et autonomes, tels qu'une station-domicile "domotique" connectée ou encore une console de cockpit.
+
+### Méthodologie et Architecture de Développement
+
+Pour garantir un environnement léger, reproductible et sans latence, le projet repose sur un cahier des charges strict qui privilégie l'efficacité de la ligne de commande aux environnements de développement (IDE) traditionnels :
+  * Environnement système : L'intégralité du développement s'effectue sous Linux (conteneur Penguin / Crostini sur Chromebook), démontrant qu'une machine légère suffit à piloter des systèmes embarqués complexes.
+  * Approche 100 % Terminal (CLI) : Aucune interface graphique n'est utilisée pour coder ou déployer. Tout est automatisé via le terminal pour garder une maîtrise totale sur les ressources système.
+ * Chaîne de compilation : Le projet s'appuie sur PlatformIO Core (CLI) pour gérer de manière déterministe les dépendances logicielles, la compilation du code et le téléversement (flash) via le port USB.
+ * Protocole d'exécution déterministe : Chaque script de déploiement est conçu pour être chirurgical. Il exécute uniquement les actions demandées, affiche un bilan d'état obligatoire dans la console, tue immédiatement tout processus résiduel et rend la main à l'utilisateur sur le prompt ($). Aucun moniteur série passif n'est lancé automatiquement afin d'éviter le blocage des ports de communication
 
 ***
 
+### Structure du Wiki
 
-
-* Environnement : Chromebook / Linux (Penguin / Crostini).
-* Méthode : Exécution exclusivement via le TERMINAL (aucune interface graphique).
-* Protocole d'outillage : PlatformIO Core (CLI) pour la gestion des paquets, la compilation et le flash USB.
-* Règle de fin de processus : Le script de téléversement doit exécuter uniquement les actions demandées, afficher le bilan obligatoire dans le terminal, couper immédiatement toute tâche résiduelle et renvoyer instantanément l'utilisateur au prompt ($). Le moniteur série passif ne doit jamais s'ouvrir automatiquement.
+Que vous souhaitiez comprendre la genèse du projet ou étudier les protocoles de communication (comme ESP-NOW), ce wiki rassemble l'ensemble de nos recherches et architectures :
+1. Le projet : Genèse, objectifs et présentation de la Centrale de Navigation Tactile.
+2. Fiche Technique : Spécifications matérielles et historique des versions du micrologiciel.
+3. SmartDORMOY : Présentation de l'écosystème connecté.
+4. Doc. Tech SmartDORMOY : Archives de configuration et architecture réseau sous protocole ESP-NOW.
+5. KIRIE_Console de cockpit : Étude et développement de la centrale tactile dédiée au pilotage.
 
 ***
 
