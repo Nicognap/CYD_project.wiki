@@ -1,0 +1,1 @@
+Ce module centralise les données transmises par les balises LoRa du jardin ou du moteur, et gère l'interface graphique couleur interactive (Radar AIS, Alarme Intrusion multi-capteurs) à bord du voilier
