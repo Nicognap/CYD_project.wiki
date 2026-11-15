@@ -97,7 +97,10 @@ $$Y = \frac{H}{2} - (\phi - \phi_0) \cdot Z$$
 2. Commenter `#define MODE_SIMULATION_WOKWI` et décommenter `#define MODE_REEL_IRL`.
 3. Configurer les broches SPI dans `User_Setup.h` de la bibliothèque `TFT_eSPI` et téléverser sur l'ESP32.
 
+
 ---
+<img width="1408" height="768" alt="Carto_script" src="https://github.com/user-attachments/assets/8aed6b43-8f75-4f97-b231-31b1bcf4080f" />
+
 
 ## 7. Pistes d'Évolution (Travaux Dirigés)
 * **Parsing NMEA 0183 / AIS :** Connexion TCP au port `2000` du **Quark-Elec QK-A024** (`192.168.1.1`) pour décoder les trames `$GPRMC` (position propre) et `!AIVDM` (cibles AIS environnantes).
