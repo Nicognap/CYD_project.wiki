@@ -84,6 +84,21 @@ Le module BLE du controleur Fardriver diffuse des trames binaires contenant :
 * Les temperatures du controleur et du stator moteur (en degres C).
 * Le courant bus DC permettant le calcul de la puissance active : P_inst = U_pack * I_pack.
 
+### 4.2.1. Note Methodologique TP (Validation des Trames Fardriver)
+
+Selon la generation du dongle Bluetooth embarque sur le controleur Fardriver (ancienne generation profil UART `0xFFE0` ou nouvelle generation `0xFF00`) et la version du micrologiciel moteur, l'alignement des octets (offsets) dans la trame binaire peut varier de 1 a 2 octets.
+
+**Protocole de validation experimental (avant integration C++) :**
+1. Utiliser un analyseur GATT BLE (ex. *nRF Connect*) a proximite du cockpit pour relever les UUIDs exacts du service et de la caracteristique en mode *Notify*.
+2. Capturer une trame brute de 16 a 20 octets a l'arret (`0 RPM`), puis a regime stabilise (ex. `1500 RPM`).
+3. Identifier par comparaison differentielle les octets correspondant a :
+   - La vitesse electrique (`eRPM`, encodage 16-bit Big-Endian ou Little-Endian selon firmware).
+   - Le courant bus DC (`0.1 A / bit`).
+   - Les sondes thermiques (etage MOSFET controleur et bobinage stator moteur).
+4. Ajuster les indices du tableau `data[]` dans la fonction `parse_fardriver_packet()` du fichier `src/ble_fardriver.cpp` ainsi que le parametre `motor_pole_pairs` lors de l'appel a `ble_fardriver_init()`.
+
+
+
 ### 4.3. Calcul de l'Autonomie Dynamique
 La puissance est lissee par une moyenne mobile exponentielle (alpha = 0.15) :
 * P_filtree[n] = alpha * P_inst[n] + (1 - alpha) * P_filtree[n-1]
