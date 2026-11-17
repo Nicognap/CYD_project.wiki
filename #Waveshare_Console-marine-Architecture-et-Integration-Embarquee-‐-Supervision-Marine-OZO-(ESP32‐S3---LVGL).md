@@ -104,6 +104,25 @@ La puissance est lissee par une moyenne mobile exponentielle (alpha = 0.15) :
 * P_filtree[n] = alpha * P_inst[n] + (1 - alpha) * P_filtree[n-1]
 * Autonomie (heures) = (Capacite_Ah * (SoC / 100) * U_pack) / P_filtree_W
 
+### 4.4. Gestion de la Memoire PSRAM et Contraintes Temps Reel (DMA RGB vs Radio BLE)
+
+L'interfacage simultane d'une dalle haute resolution (`1024 x 600` en RGB565 16-bit) et d'une double connexion client Bluetooth Low Energy (BLE) sollicite fortement l'architecture memoire de l'ESP32-S3.
+
+#### 1. Allocation du Framebuffer en PSRAM Octal (OPI)
+* **Empreinte memoire :** Une image complete en `1024 x 600` pixels (2 octets/pixel) represente **1,2 Mo**, soit bien plus que les 512 Ko de SRAM interne du microcontroleur.
+* **Strategie d'allocation :** Le tampon de rendu LVGL (`disp_draw_buf`, dimensionne a 1/10e d'ecran soit `1024 x 60` pixels = 120 Ko) ainsi que le framebuffer complet du controleur LCD sont explicitement alloues dans la **PSRAM externe de 8 Mo** via le drapeau `MALLOC_CAP_SPIRAM`.
+* **Bus Octal SPI (OPI) :** L'activation du mode `opi` dans `platformio.ini` permet un transfert sur 8 lignes de donnees paralleles a 80 MHz, garantissant une bande passante suffisante pour le rafraichissement continu de la dalle sans saturer le bus.
+
+#### 2. Arbitrage Bus Memoire et Prevention du Tearing (Effet de Dechirement)
+* **Acces DMA continu :** Le peripherique LCD_CAM de l'ESP32-S3 lit la PSRAM en continu via acces direct memoire (DMA) pour alimenter les signaux de synchronisation horizontale et verticale (`HSYNC`, `VSYNC`, `PCLK`) de la dalle ST7262.
+* **Conflits d'acces (Bus Contention) :** Si la pile radio BLE (Core 0) ou le processeur graphique LVGL (Core 1) effectuent des ecritures massives simultanees en PSRAM, le controleur DMA peut subir une famine de bande passante (*DMA underrun*), provoquant un decalage horizontal momentane de l'image.
+* **Regles de conception appliquees :**
+  - **Isolation de la pile BLE en SRAM interne :** Les buffers de la pile `NimBLE` et les piles d'execution (*stacks*) des taches FreeRTOS sont maintenus en SRAM interne (`MALLOC_CAP_INTERNAL`) pour eviter toute latence lors des interruptions radio critiques.
+  - **Decouplage par Mutex :** Les donnees télémétriques sont copiees dans une structure legere protegee par semaphore (`g_data_mutex`) afin que la tache graphique (`Task_LVGL_UI`) ne reste jamais bloquee en attente d'une trame radio.
+  - **Frequence de rafraichissement maitrisee :** L'actualisation des widgets LVGL est cadencée a **4 Hz** (250 ms), ce qui limite les re-calculs de pixels en PSRAM tout en offrant une lecture parfaitement fluide pour l'oeil humain en navigation.
+
+
+
 ---
 
 ## 5. Arborescence du Depot GitHub
@@ -149,3 +168,50 @@ lib_deps =
     h2zero/NimBLE-Arduino @ ^1.4.1
     esp32-arduino-libs/ESP32_Display_Panel @ ^0.1.4
 ```
+
+
+
+## 7. Schema de Cablage d'Alimentation et Protection CEM
+
+En propulsion electrique marine, le variateur de puissance (Fardriver) decoupe le courant continu du parc batterie a haute frequence (10 a 20 kHz, plusieurs centaines d'amperes). Ce hachage genere de fortes perturbations electromagnetiques (CEM) conduites et rayonnees, ainsi que des rebonds de masse pouvant perturber le controleur tactile capacitif (`GT911`) ou provoquer un redemarrage de l'ESP32-S3.
+
+### 7.1. Synoptique de Cablage et Isolation Galvanique
+
+```text
+[ Parc Batterie Bord ]     [ Protections ]        [ Convertisseur Isole ]       [ Poste de Pilotage ]
+ (12V Aux ou 48V/72V)
+
+  (+) ----[ Fusible 3A ]----[ Diode TVS ]----+
+                                             |    +---------------------+
+                                           [Self] |  DC-DC Isole 15W    |       +-------------------+
+
+                                             |    |  Entree : 9-72V DC  |------>| +5V (Bornier VIN) |
+                                           [Cond] |  Sortie : 5V / 3A   |       |                   |
+
+                                             |    |  Isolation : 1.5 kV |------>| GND               |
+  (-) ---------------------------------------+    +---------------------+       |                   |
+
+                                                                                | Waveshare 7"      |
+                                                  +---------------------+       | ESP32-S3-Touch-7B |
+
+                                                  | Buzzer Piezo 5V     |<------| GPIO / IO_EXP     |
+                                                  | (Alarme IP65)       |       +-------------------+
+                                                  +---------------------+
+```
+
+### 7.2. Dimensionnement des Etages de Protection
+
+1. **Protection contre les surtensions et transitoires (Etages Entree) :**
+   - **Fusible rapide (3 A) :** Place au plus pres du depart tableau electrique pour proteger le faisceau contre tout court-circuit.
+   - **Diode TVS bidirectionnelle (ex. SMBJ58CA pour reseau 48V ou SMBJ15CA pour 12V) :** Ecrete instantanement les pics de tension inductifs lors de la coupure brutale du moteur ou du relais principal du BMS.
+
+2. **Filtrage Mode Differentiel (Filtre LC) :**
+   - Une inductance de mode commun (ou self ferrite `100 uH / 3A`) couplee a un condensateur faible ESR (`470 uF / 100V` + `100 nF` ceramique) en entree du convertisseur bloque la remontee des harmoniques de decoupage du controleur moteur.
+
+3. **Isolation Galvanique (Point Critique Tactile Capacitif) :**
+   - **Regle absolue :** Ne jamais utiliser un regulateur abaisseur non isole (type LM2596 ou module Buck standard) reliant directement la masse puissance du variateur au GND de l'ecran.
+   - **Solution :** Utiliser un convertisseur **DC-DC isole** (ex. gamme *Mean Well DDR-15G-5* ou *Traco Power TEN 15-4811WI*). La separation physique des masses (primaires / secondaires) elimine les courants de mode commun responsables des "faux appuis" sur la dalle tactile capacitive (`GT911`) en milieu humide.
+
+4. **Cablage et Blindage dans le Cockpit :**
+   - **Paire torsadee :** Torsader ensemble les fils `+5V` et `GND` entre la sortie du convertisseur DC-DC et le bornier de la carte Waveshare (environ 1 tour tous les 2 cm) pour annuler la surface de boucle inductive.
+   - **Pilotage du Buzzer d'alarme :** L'ESP32-S3 fonctionnant en logique `3.3V`, piloter le buzzer `5V` via un transistor MOSFET canal N (ex. `2N7002` ou `BSS138`) avec une diode de roue libre (`1N4148`) en parallele, ou via l'expandeur d'entrees/sorties `CH422G` integre sur la carte Waveshare.
