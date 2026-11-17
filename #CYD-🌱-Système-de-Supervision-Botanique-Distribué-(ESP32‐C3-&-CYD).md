@@ -98,3 +98,45 @@ Liste dimensionnée pour **1 console centrale** et **6 sondes autonomes** :
 * **Consommation en actif :** ~95 mA pendant 0,4 s (réveil, stabilisation capteurs, mesure, tx ESP-NOW).
 * **Fréquence de cycle :** 1 mesure toutes les 30 minutes (48 cycles / jour).
 * **Autonomie estimée (Accu LiFePO4 650 mAh) :** **~11 à 13 mois** (incluant une marge de sécurité de 20 % liée aux variations thermiques extérieures).
+
+---
+
+## 🔔 8. Supervision à Distance & Notifications (Webhook Discord)
+
+Pour consulter l'état des plantes hors du domicile sans exposer de ports sur le réseau local ni dépendre d'un serveur tiers lourd, le **CYD (`SmartDORMOY`)** utilise un **Webhook Discord**.
+
+### Architecture du flux déporté
+
+1. **Agrégation locale :** Le CYD centralise les trames ESP-NOW (`"PLAN"`) reçues des 6 sondes et compare chaque mesure aux seuils enregistrés en mémoire Flash (`Preferences` / NVS).
+2. **Passerelle Wi-Fi :** Lors d'une synchronisation programmée (ex. réveil quotidien NTP) ou d'un déclenchement manuel tactile, le CYD active temporairement sa connexion Wi-Fi.
+3. **Publication HTTPS (JSON Embed) :** Le CYD envoie une requête `HTTP POST` sécurisée (`WiFiClientSecure`) vers l'API Discord avec une carte formatée (*Embed*) :
+   * **Bannière verte (`#2ECC71`) :** Tous les paramètres (humidité du sol, exposition lumineuse, batterie) sont nominaux.
+   * **Bannière rouge (`#E74C3C`) :** Au moins une plante présente un taux d'humidité inférieur à son seuil critique.
+
+### Exemple de charge utile JSON générée par le CYD
+
+```json
+{
+  "username": "SmartDORMOY",
+  "embeds": [
+    {
+      "title": "⚠️ Arrosage requis !",
+      "description": "🌱 **Bilan Botanique SmartDORMOY**\n🚨 **Monstera** : Eau `22%` (seuil 35%) | Lum `1850 lx` | Bat `3.24V`\n✅ **Ficus** : Eau `48%` (seuil 30%) | Lum `2400 lx` | Bat `3.28V`",
+      "color": 15158332
+    }
+  ]
+}
+```
+
+### Sécurité & Gestion des identifiants (`secrets.h`)
+
+Afin de ne jamais exposer le jeton du Webhook Discord ni les identifiants Wi-Fi sur le dépôt GitHub, ces constantes doivent être isolées dans un fichier `secrets.h` ignoré par Git (`.gitignore`) :
+
+```cpp
+// Fichier : include/secrets.h (NE PAS COMMITER SUR GITHUB)
+#pragma once
+
+const char* SECRET_WIFI_SSID     = "VOTRE_SSID_WIFI";
+const char* SECRET_WIFI_PASS     = "VOTRE_MOT_DE_PASSE";
+const char* DISCORD_WEBHOOK_URL  = "https://discord.com";
+```
