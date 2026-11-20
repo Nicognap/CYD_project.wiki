@@ -19,19 +19,26 @@ Ce projet illustre des problématiques concrètes d'ingénierie embarquée :
 
 ---
 
-## 🏗️ Topologie Matérielle du Réseau
+## 🏗 Topologie Matérielle du Réseau
 
-Le système est composé de **5 nœuds matériels** dialoguant exclusivement sur le **Canal Wi-Fi 1 (2412 MHz)** :
+Le réseau repose sur **7 nœuds ESP32** communiquant sur le Canal Wi-Fi 1 (2412 MHz), comprenant le CYD, la Passerelle Cuisine, la Station Piscine, ainsi que les sondes Ch. Enfant, Mezzanine, Ch. Parents et Salon.
+
+
 
 | Nœud | Microcontrôleur | Capteurs / Périphériques | Alimentation | Rôle dans le réseau | Adresse MAC |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **CYD (IHM Centrale)** | ESP32-2432S028 (TFT 2.8" + Tactile XPT2046) | Écran LCD ILI9341 | Batterie + Deep Sleep (20s) | Récepteur central, stockage NVS, synchro NTP quotidienne (03h00), affichage 8 écrans | `F4:2D:C9:6A:58:54` |
-| **Passerelle Cuisine** | ESP32-C3 SuperMini | DS18B20 (GPIO 2) + LED (GPIO 8) | Secteur 220V (Actif 24/7) | Sonde Cuisine + **Relais permanent** (Piscine, Loule, Mezzanine) vers le CYD | `44:BD:8D:4E:2C:9C` |
+| **Passerelle Cuisine** | ESP32-C3 SuperMini | DS18B20 (GPIO 2) + LED (GPIO 8) | Secteur 220V (Actif 24/7) | Sonde Cuisine + **Relais permanent** (Piscine, Loule, Mezzanine, Parents, Salon) vers le CYD | `44:BD:8D:4E:2C:9C` |
 | **Station Piscine** | Heltec WiFi LoRa 32 V3 (ESP32-S3) | BMP280 (Air/Press.) + 2x DS18B20 (Eau/Pompe) | Secteur (Local piscine, 20m ext.) | Émetteur longue portée (`1M_L`) vers la passerelle Cuisine | `44:1B:F6:F8:5D:40` |
-| **Sonde Ch. Enfant** | ESP32-C3 SuperMini | BME280 (Temp, Hum, Press) + Pont diviseur VBat | Batterie LiPo (Deep Sleep 1h) | Émetteur autonome basse consommation | `44:BD:8D:4E:11:C0` |
-| **Sonde Mezzanine** | ESP32-C3 SuperMini | BMP280 (Temp, Press) | Batterie LiPo (Deep Sleep 1h) | Émetteur autonome basse consommation | `44:BD:8D:4D:FC:50` |
+| **Sonde Ch. Enfant** | ESP32-C3 SuperMini | BME280 (Temp, Hum, Press) + Pont diviseur VBat | Batterie LiPo (Deep Sleep 1h) | Émetteur autonome basse consommation (`"LOUL"` / 20o) | `44:BD:8D:4E:11:C0` |
+| **Sonde Mezzanine** | ESP32-C3 SuperMini | BMP280 (Temp, Press) + Pont diviseur VBat | Batterie LiPo (Deep Sleep 1h) | Émetteur autonome basse consommation (`"MEZZ"` / 16o) | `44:BD:8D:4D:FC:50` |
+| **Sonde Ch. Parents** | ESP32-C3 SuperMini | BME280 (Temp, Hum, Press) + Pont diviseur VBat | Secteur 5V (Temporaire) / LiPo 2000 mAh | Émetteur autonome haute puissance `19.5 dBm` (`"PARE"` / 20o) | `E8:3D:C1:8B:DA:E0` |
+| **Sonde Salon** | ESP32-C3 SuperMini | BMP280 (Temp, Press) + Pont diviseur VBat | Secteur 5V (Temporaire) / LiPo 2000 mAh | Émetteur autonome haute puissance `19.5 dBm` (`"SALO"` / 20o) | `E8:3D:C1:8B:D9:F8` |
+
 
 ---
+
+
 
 ## 🛠️ Guide de Réalisation & Déploiement
 
