@@ -28,7 +28,7 @@ Le réseau repose sur **8 nœuds ESP32** communiquant sur le Canal Wi-Fi 1 (2412
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **CYD (IHM Centrale)** | ESP32-2432S028 (TFT 2.8" + Tactile XPT2046) | Écran LCD ILI9341 | Batterie + Deep Sleep (20s) | Récepteur central, stockage NVS, synchro NTP quotidienne (03h00), affichage 8 écrans | `F4:2D:C9:6A:58:54` |
 | **Passerelle Cuisine** | ESP32-C3 SuperMini | DS18B20 (GPIO 2) + LED (GPIO 8) | Secteur 220V (Actif 24/7) | Sonde Cuisine + **Relais permanent** (Piscine, Loule, Mezzanine, Parents, Salon, Garage) vers le CYD | `44:BD:8D:4E:2C:9C` |
-| **Station Piscine** | Heltec WiFi LoRa 32 V3 (ESP32-S3) | BMP280 (Air/Press.) + 2x DS18B20 (Eau/Pompe) | Secteur (Local piscine, 20m ext.) | Émetteur longue portée (`1M_L`) vers la passerelle Cuisine | `44:1B:F6:F8:5D:40` |
+| **Local Piscine** | ESP32-C3 SuperMini | BMP280 (Air/Press.) + 2x DS18B20 (Eau/Pompe) | Secteur (Local piscine, 20m ext.) | Émetteur autonome haute puissance `8.5 dBm` (`"PISC"` / 20o)vers la passerelle Cuisine | `E8:3D:C1:8C:66:74` |
 | **Nœud Buanderie / Garage** | ESP32-C3 SuperMini | 2x MPU6050 (`0x68` MAL, `0x69` SL) + Fin de course (GPIO 3) | Secteur 5V (Actif 24/7) | Télémétrie cycles lave-linge / sèche-linge et verrouillage porte (`"BUAN"` / 11o) vers la passerelle Cuisine | `E8:3D:C1:8B:D9:9C` |
 | **Sonde Ch. Enfant** | ESP32-C3 SuperMini | BME280 (Temp, Hum, Press) + Pont diviseur VBat | Batterie LiPo (Deep Sleep 1h) | Émetteur autonome basse consommation (`"LOUL"` / 20o) | `44:BD:8D:4E:11:C0` |
 | **Sonde Mezzanine** | ESP32-C3 SuperMini | BMP280 (Temp, Press) + Pont diviseur VBat | Batterie LiPo (Deep Sleep 1h) | Émetteur autonome basse consommation (`"MEZZ"` / 16o) | `44:BD:8D:4D:FC:50` |
