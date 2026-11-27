@@ -77,14 +77,16 @@ Les valeurs temps réel sont supervisées directement sur l'écran tactile **`SC
 
 *Relevés effectués depuis le terminal CYD fixe (Salon) sur le Canal 1 (2412 MHz) :*
 
+
 | Nœud Émetteur | Adresse MAC | Distance & Obstacles | RSSI Avant (Céramique CMS) | RSSI Après (Fil 31 mm Elektor) | Gain Net ($\Delta$ dBm) | Statut Liaison |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **`C3_Piscine`** | `E8:3D:C1:8C:66:74` | ~20 m + Local ext. + Murs | *Non capté en direct* | **`-61 dBm`** *(relevé 27/11)* | **>+35 dB** *(direct)* | ✅ Validé |
-| **`C3_Cuisine`** | `44:BD:8D:4E:2C:9C` | ~8 m (Cloison intérieure) | *À relever* | *À relever* | — | En attente |
-| **`C3_Garage`** | `E8:3D:C1:8B:D9:9C` | ~12 m + Dalle / Mur porteur | *À relever* | *À relever* | — | En attente |
-| **`C3_Mezzanine`** | `44:BD:8D:4D:FC:50` | ~6 m (Plancher étage) | *À relever* | *À relever* | — | En attente |
-| **`C3_ChEnfant`** | `44:BD:8D:4E:11:C0` | ~9 m (Étage + Cloisons) | *À relever* | *À relever* | — | En attente |
-| **`C3_ChParent`** | `E8:3D:C1:8B:DA:E0` | ~10 m (Étage + Cloisons) | *À relever* | *À relever* | — | En attente |
-| **`C3_Salon`** | `E8:3D:C1:8B:D9:F8` | ~3 m (Même pièce) | *À relever* | *À relever* | — | En attente |
+| **`C3_Piscine`** | `E8:3D:C1:8C:66:74` | ~20 m + Local ext. + Murs | *Non capté en direct* | **Direct validé** *(artefact +61 dBm)* | **Réception directe** | ✅ Validé |
+| **`C3_Cuisine`** | `44:BD:8D:4E:2C:9C` | ~8 m (Cloison intérieure) | **`-67 dBm`** *(relevé 27/11)* | *À relever* | — | En attente |
+| **`C3_Garage`** | `E8:3D:C1:8B:D9:9C` | ~12 m + Dalle / Mur porteur | *En attente cycle* | *À relever* | — | En attente |
+| **`C3_Mezzanine`** | `44:BD:8D:4D:FC:50` | ~6 m (Plancher étage) | *En attente réveil DeepSleep* | *À relever* | — | En attente |
+| **`C3_ChEnfant`** | `44:BD:8D:4E:11:C0` | ~9 m (Étage + Cloisons) | *En attente réveil DeepSleep* | *À relever* | — | En attente |
+| **`C3_ChParent`** | `E8:3D:C1:8B:DA:E0` | ~10 m (Étage + Cloisons) | *En attente réveil DeepSleep* | *À relever* | — | En attente |
+| **`C3_Salon`** | `E8:3D:C1:8B:D9:F8` | ~3 m (Même pièce) | **`-67 dBm`** *(relevé 27/11)* | *À relever* | — | En attente |
+
 
 > **Analyse préliminaire (`C3_Piscine`) :** Avant modification, les paquets de la piscine nécessitaient obligatoirement le relais `C3_Cuisine` pour atteindre le salon. Avec le brin quart d'onde de 31 mm, le CYD capte désormais `C3_Piscine` **en direct à `-61 dBm`**, offrant une marge de liaison de **37 dB** au-dessus du seuil de sensibilité ESP-NOW (`-98 dBm`).
