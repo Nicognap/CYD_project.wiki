@@ -12,6 +12,8 @@ Afin de rapatrier la télémétrie d'un voilier (mouillage/navigation entre son 
 
 ### Topologie Hybride (LoRa 869.618 MHz ↔ BLE ↔ ESP-NOW 2.4 GHz)
 
+![alt](https://github.com/Nicognap/CYD_project/blob/main/Screenshot%202026-11-27%2013.23.13.png)
+
 ```text
 [ BORD VOILIER (FOS / PSL) ]           [ RÉSEAU PUBLIC MESHCORE ]           [ MAISON CHÂTEAUNEUF ]
 ┌──────────────────────────┐           ┌────────────────────────┐           ┌──────────────────────────┐
