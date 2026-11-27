@@ -51,9 +51,9 @@ SmartDORMOY/
 ├── C3_Garage/              # Firmware Buanderie & Garage (2x MPU6050 I2C + Fin de course)
 ├── C3_Loule_Emetteur/      # Firmware autonome BME280 + mesure batterie
 ├── C3_Mezzanine_Emetteur/  # Firmware autonome BMP280
-├── C3_Parents/             # Firmware autonome Chambre Parents (19.5 dBm)
-├── C3_Salon/               # Firmware autonome Salon (19.5 dBm)
-├── Heltec_Piscine/         # Firmware de la station extérieure (local technique)
+├── C3_Parents/             # Firmware autonome Chambre Parents (8.5 dBm)
+├── C3_Salon/               # Firmware autonome Salon (8.5 dBm)
+├── C3_Piscine/             # Firmware de la station extérieure (local technique)
 └── docs/                   # Documentation technique détaillée
 ```
 
