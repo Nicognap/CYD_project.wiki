@@ -83,7 +83,7 @@ Les valeurs temps réel sont supervisées directement sur l'écran tactile **`SC
 | **`C3_Cuisine`** | `44:BD:8D:4E:2C:9C` | ~8 m (Cloison intérieure) | *À relever* | *À relever* | — | En attente |
 | **`C3_Garage`** | `E8:3D:C1:8B:D9:9C` | ~12 m + Dalle / Mur porteur | *À relever* | *À relever* | — | En attente |
 | **`C3_Mezzanine`** | `44:BD:8D:4D:FC:50` | ~6 m (Plancher étage) | *À relever* | *À relever* | — | En attente |
-| **`C3_ChEnfant** | `44:BD:8D:4E:11:C0` | ~9 m (Étage + Cloisons) | *À relever* | *À relever* | — | En attente |
+| **`C3_ChEnfant`** | `44:BD:8D:4E:11:C0` | ~9 m (Étage + Cloisons) | *À relever* | *À relever* | — | En attente |
 | **`C3_ChParent`** | `E8:3D:C1:8B:DA:E0` | ~10 m (Étage + Cloisons) | *À relever* | *À relever* | — | En attente |
 | **`C3_Salon`** | `E8:3D:C1:8B:D9:F8` | ~3 m (Même pièce) | *À relever* | *À relever* | — | En attente |
 
