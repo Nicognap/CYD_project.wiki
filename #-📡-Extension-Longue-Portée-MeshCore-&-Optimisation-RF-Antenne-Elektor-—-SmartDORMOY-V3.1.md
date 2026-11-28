@@ -59,16 +59,25 @@ Pour quantifier objectivement le gain en **dBm** avant et après modification de
 
 ```cpp
 // Extraction de la métadonnée physique RSSI sans basculer en mode sniffer
-wifi_pkt_rx_ctrl_t *rx_ctrl = (wifi_pkt_rx_ctrl_t *)(incomingData - sizeof(wifi_pkt_rx_ctrl_t));
-int8_t rssiActuel = rx_ctrl->rssi;
+volatile int8_t rssiMaterielDirect = -120;
 
-// Filtrage strict par adresse MAC source pour exclure les paquets répétés par C3_Cuisine
+// Interception matérielle des trames d'action 802.11 (0xD0) pour lire le registre RSSI exact
+void IRAM_ATTR snifferRssiCb(void* buf, wifi_promiscuous_pkt_type_t type) {
+  if (type != WIFI_PKT_MGMT) return;
+  wifi_promiscuous_pkt_t* pkt = (wifi_promiscuous_pkt_t*)buf;
+  if (pkt->rx_ctrl.sig_len >= 24 && *(pkt->payload) == 0xD0) {
+    rssiMaterielDirect = pkt->rx_ctrl.rssi;
+  }
+}
+
+// Dans OnDataRecv() : filtrage strict par adresse MAC source pour exclure les paquets répétés par C3_Cuisine
 if (memcmp(mac, macC3Piscine, 6) == 0) {
-    rssi_Piscine = rssiActuel;
+    rssi_Piscine = rssiMaterielDirect;
 }
 if (memcmp(mac, macC3Garage, 6) == 0) {
-    rssi_Garage = rssiActuel;
+    rssi_Garage = rssiMaterielDirect;
 }
+
 ```
 
 Les valeurs temps réel sont supervisées directement sur l'écran tactile **`SCREEN_SNIFF` (Supervision capteurs)** au format `ON(Xs) -XXdBm`.
@@ -93,4 +102,4 @@ Les valeurs temps réel sont supervisées directement sur l'écran tactile **`SC
 
 
 
-> **Analyse préliminaire (`C3_Piscine`) :** Avant modification, les paquets de la piscine nécessitaient obligatoirement le relais `C3_Cuisine` pour atteindre le salon. Avec le brin quart d'onde de 31 mm, le CYD capte désormais `C3_Piscine` **en direct à `-61 dBm`**, offrant une marge de liaison de **37 dB** au-dessus du seuil de sensibilité ESP-NOW (`-98 dBm`).
+> **Analyse préliminaire (`C3_Piscine`) :** Avant modification, les paquets de la piscine nécessitaient obligatoirement le relais `C3_Cuisine` pour atteindre le salon. Analyse des relevés RF (Antenne quart d'onde 31 mm Elektor) : L'ajout du brin rigide de 31 mm apporte un gain net mesuré de +6 dB à +18 dB sur les nœuds intérieurs (C3_Mezzanine passe de -94 à -88 dBm, C3_Cuisine de -82 à -69 dBm, et C3_ChParent de -94 à -72 dBm). Sur la station extérieure C3_Piscine, qui était totalement inaudible en direct avec son antenne céramique CMS d'origine, le signal traverse désormais les parois du local technique et deux murs porteurs jusqu'au salon à -91 dBm (offrant une marge de 7 dB au-dessus du seuil de décrochage ESP-NOW de -98 dBm), tout en conservant C3_Cuisine comme relais redondant.
