@@ -84,12 +84,12 @@ Les valeurs temps réel sont supervisées directement sur l'écran tactile **`SC
 | Nœud Émetteur | Adresse MAC | Distance & Obstacles | RSSI Avant (Céramique CMS) | RSSI Après (Fil 31 mm Elektor) | Gain Net ($\Delta$ dBm) | Statut Liaison |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | **`C3_Piscine`** | `E8:3D:C1:8C:66:74` | ~20 m + Local ext. + Murs | *Non capté en direct* | **`-91 dBm`** *(relevé 27/11)* | **>+10 dB** *(direct)* | ✅ Validé |
-| **`C3_Cuisine`** | `44:BD:8D:4E:2C:9C` | ~2 m (Cloison intérieure) | **`-82 dBm`** *(relevé 27/11)* | *À relever ce week-end* | — | En attente |
+| **`C3_Cuisine`** | `44:BD:8D:4E:2C:9C` | ~2 m (Cloison intérieure) | **`-82 dBm`** *(relevé 27/11)* | **`-69 dBm`** *(relevé 28/11)* | **>+13 dB** *(direct)* | ✅ Validé |
 | **`C3_Salon`** | `E8:3D:C1:8B:D9:F8` | ~3 m (Même pièce) | **`-79 dBm`** *(relevé 27/11)* | *À relever ce week-end* | — | En attente |
 | **`C3_Garage`** | `E8:3D:C1:8B:D9:9C` | ~12 m + Dalle / Mur porteur | *Pas de relevé dispo* | *Pas de relevé dispo* | — | En attente |
 | **`C3_Mezzanine`** | `44:BD:8D:4D:FC:50` | ~6 m (Plancher étage) | **`-94 dBm`** *(relevé 27/11)* | **`-88 dBm`** *(relevé 28/11)* | **>+06 dB** *(direct)* | ✅ Validé |
 | **`C3_ChEnfant`** | `44:BD:8D:4E:11:C0` | ~6 m (Étage + Cloisons) | **`-89 dBm`** *(relevé 27/11)* | *À relever ce week-end* | — | En attente |
-| **`C3_ChParent`** | `E8:3D:C1:8B:DA:E0` | ~10 m (Étage + Cloisons) | **`-94 dBm`** *(relevé 27/11)* | *À relever ce week-end* | — | En attente |
+| **`C3_ChParent`** | `E8:3D:C1:8B:DA:E0` | ~10 m (Étage + Cloisons) | **`-94 dBm`** *(relevé 27/11)* | **`-72 dBm`** *(relevé 28/11)* | **>+18 dB** *(direct)* | ✅ Validé |
 
 
 
