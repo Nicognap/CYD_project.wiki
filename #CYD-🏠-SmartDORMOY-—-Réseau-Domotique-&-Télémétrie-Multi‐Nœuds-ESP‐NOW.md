@@ -100,3 +100,56 @@ Chaque capteur présentant une dérive thermique propre (notamment due à l'auto
 #define OFFSET_TEMP_MEZZANINE   -5.8f
 #define OFFSET_TEMP_CHENFANT    -0.5f
 ```
+**************
+
+🏠 SmartDORMOY — Architecture Distribuée IoT, Retours d'Expérience & Télémétrie Multi-Nœuds (ESP-NOW & LoRa MeshCore)
+
+Version : V3.1.0 (Production Résidentielle & Extension Maritime)
+Cadre : Projet d'étude Master 2 — Systèmes Embarqués & Informatique Industrielle
+Environnement : 100 % CLI sous Linux Crostini (PlatformIO Core + esptool.py)
+Cibles : ESP32-2432S028R (CYD) • ESP32-C3 SuperMini (RISC-V) • Heltec WiFi LoRa 32 V3 (MeshCore)
+
+1. Contexte, Genèse & Évolution de l'Architecture
+
+SmartDORMOY est né de la volonté de concevoir un écosystème de supervision résidentiel et maritime totalement souverain, déterministe et sans dépendance au cloud ni au routeur Wi-Fi domestique.
+
+Pourquoi abandonner le Wi-Fi classique (TCP/IP / MQTT) ?
+
+• Latence et surcoût énergétique : Une négociation DHCP + handshake WPA2 consomme entre 2 et 4 secondes à plein courant (~120–240 mA), rendant l'autonomie sur batterie LiPo incompatible avec un cycle de mesure horaire sur plusieurs mois.
+• Portée limitée : La pile TCP/IP décroche dès que l'atténuation dépasse ~-85 dBm derrière des murs porteurs ou des vitrages isolants.
+• Solution retenue : Bascule intégrale sur le protocole ESP-NOW (trames d'action IEEE 802.11 Vendor-Specific 0xD0, canal fixe 1 à 2412 MHz), où le temps d'éveil radio complet (boot → mesure I²C → double salve → Deep Sleep) est inférieur à 450 ms.
+
+Évolution majeure V3.0 → V3.1 : Découplage des Heltec LoRa 32 V3
+
+• Architecture V2 (historique) : Une carte Heltec_Piscine assurait la télémétrie du local piscine extérieur en ESP-NOW, tandis que les autres Heltec étaient dédiées aux tests LoRa point-à-point.
+• Arbitrage V3.1 (production actuelle) :
+	1. Migration de la station Piscine vers un ESP32-C3 SuperMini (C3_Piscine) : homogénéisation matérielle complète de tous les capteurs fixes/batteries de la maison sur la plateforme RISC-V ESP32-C3, avec ajout d'un pont matériel I²C vers 1-Wire (Adafruit ADA5976 / Maxim DS2484).
+	2. Affectation exclusive des deux Heltec LoRa 32 V3 au réseau maillé public MeshCore (EU/UK Narrow 869.618 MHz, SF8, BW 62.5 kHz) : Heltec_Axolotl à bord du voilier Kirie (mouillage Port-Saint-Louis / Fos-sur-Mer) et Heltec_Dormoy dans les combles à Châteauneuf-les-Martigues (~40 km).
+	3. Création d'un pont sans fil BLE GATT ↔ ESP-NOW sur C3_Salon : C3_Salon agit en client NimBLE sur le service Nordic UART Service (6E400001-...) de Heltec_Dormoy et réinjecte les données du voilier sur le cluster ESP-NOW local via la trame signée "KIRI" (0x4B495249, 20 octets).
+
+2. Topologie Matérielle Complète du Cluster (9 Nœuds)
+
+Le cluster repose sur 9 nœuds spécialisés (dont la station centrale IHM CYD, divers sous-ensembles ESP32-C3 pour la maison, et le pont maritime Kirie), chacun caractérisé par son matériel, ses capteurs, son mode d'alimentation, la signature de ses trames et son adresse MAC. Les spécifications détaillées de chaque nœud peuvent être consultées dans les documents de référence du projet.
+
+3. Retours d'Expérience (REX), Écueils Matériels & Arbitrages d'Ingénierie
+
+Le déploiement du réseau a nécessité plusieurs ajustements techniques critiques :
+• REX #1 (Puissance RF) : L'instabilité et les brownouts liés à un niveau de 19.5 dBm sur les ESP32-C3 SuperMini ont imposé de brider l'émission à 8.5 dBm, compensée ensuite par l'optimisation des antennes.
+• REX #2 (Bus 1-Wire) : Pour fiabiliser les sondes DS18B20 en milieu perturbé (C3_Piscine), le bus a été déporté sur un contrôleur I²C matériel (Maxim DS2484 / Adafruit ADA5976) avec contrôle d'intégrité CRC-8.
+• REX #3 (Filtrage) : Le remplacement de modules a conduit à un démultiplexage hybride basé sur la longueur des trames et des signatures magiques 32 bits, réservant le filtrage strict par adresse MAC aux mesures RSSI directes.
+• REX #4 (RSSI) : L'extraction matérielle directe via les interruptions promiscuous de l'ESP-IDF a remplacé les accès par arithmétique de pointeur qui induisaient un décalage d'alignement sur les trames courtes.
+
+4. Optimisation RF (Antenne Quart d'Onde Elektor) & Campagne de Mesures
+
+Une modification matérielle consistant à souder un brin rigide de 31 mm (λ / 4) à l'antenne céramique des ESP32-C3 a permis d'améliorer significativement le bilan de liaison. Les campagnes de mesures effectuées depuis le point fixe CYD (salon) montrent des gains notables de couverture à travers les cloisons et d'un étage à l'autre.
+
+5. Conventions de Développement & Déploiement (CLI)
+
+Le flux de travail sans IDE lourd s'appuie sur :
+1. Des compilations PlatformIO automatisées exportant des binaires horodatés (.bin et source .cpp).
+2. L'activation des ports USB CDC natifs sur ESP32-C3 (-DARDUINO_USB_CDC_ON_BOOT=1).
+3. Un étalonnage thermique centralisé des régulateurs LDO géré directement côté récepteur dans le fichier de configuration.
+
+6. Prochaines Étapes (Feuille de Route)
+
+Les actions prioritaires ciblent la finalisation de la campagne d'antennes Elektor sur l'ensemble des sous-ensembles restants, ainsi que le développement et l'intégration des modules embarqués pour le voilier Kirie (C3_cale.cpp et C3_AIS.cpp).
