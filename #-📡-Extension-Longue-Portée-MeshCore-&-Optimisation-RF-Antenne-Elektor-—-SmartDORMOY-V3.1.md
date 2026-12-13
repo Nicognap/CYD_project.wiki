@@ -15,24 +15,20 @@ Afin de rapatrier la télémétrie d'un voilier (mouillage/navigation entre son 
 ![alt](https://github.com/Nicognap/CYD_project/blob/main/Screenshot%202026-11-27%2013.23.13.png)
 
 ```text
-[ BORD VOILIER (FOS / PSL) ]           [ RÉSEAU PUBLIC MESHCORE ]           [ MAISON CHÂTEAUNEUF ]
-┌──────────────────────────┐           ┌────────────────────────┐           ┌──────────────────────────┐
-│ C3_cale + C3_AIS         │           │ Répéteurs Régionaux :  │           │ Heltec_Dormoy (Combles)  │
-│ (Capteurs cale/intrusion)│           │ • Istres (Rassuen/Sol) │           │ (Companion BLE, 869.618) │
-│           │              │           │ • Velaux / Martigues   │           └────────────┬─────────────┘
-│      (ESP-NOW)           │           │ • Châteauneuf-RPT1     │                        │ (Nordic UART BLE)
-│           ▼              │           └───────────┬────────────┘                        ▼
-│ Heltec_Axolotl           │  LoRa 869             │  LoRa 869              ┌──────────────────────────┐
-│ (Companion BLE)          │ ─────────►            └──────────────────────► │ C3_Salon (Pont BLE)      │
-└──────────────────────────┘                                                │ • Client NimBLE          │
-                                                                            │ • Re-broadcast ESP-NOW   │
-                                                                            └────────────┬─────────────┘
-                                                                                         │ (ESP-NOW Canal 1)
-                                                                                         ▼
-                                                                            ┌──────────────────────────┐
-                                                                            │ Écran Tactile CYD        │
-                                                                            │ (Trame "KIRI" 20 octets) │
-                                                                            └──────────────────────────┘
+## 🌐 Extension Télémétrie & Anti-Vol Temps Réel vers Discord (V3.2)
+
+### 1. Architecture de la Passerelle Domicile (`Heltec_Dormoy` ➔ `Discord`)
+Afin de conserver une maîtrise totale sur les seuils d'alerte et la fréquence de notification sans avoir à intervenir physiquement sur le voilier en cas de vol ou de rupture d'amarres, l'intelligence de filtrage est déportée côté terre sur un nœud **ESP32-C3 SuperMini** couplé en UART à **`Heltec_Dormoy`**.
+
+```text
+[ BORD VOILIER AXOLOTL ]                        [ DOMICILE CHÂTEAUNEUF ]
+  C3_AIS (GPS) + C3_Cale                          Heltec_Dormoy (USB Serial Companion)
+         │ (ESP-NOW Ch.1)                                  │ (UART 115200 bps)
+         ▼                                                 ▼
+  C3_Passerelle ──► Heltec_Axolotl ══► LoRa 869.618 MHz ══► C3_Passerelle_Dormoy
+                    (Emission 10s)     (Maillage > 40 km)    ├─► Relais ESP-NOW (C3_Salon)
+                                                             └─► Webhook HTTPS Discord
+
 ```
 
 ### Paramètres Radio & Sécurité Validés
@@ -52,10 +48,18 @@ Les modules **ESP32-C3 SuperMini** intègrent d'origine une minuscule antenne c�
 * **Puissance d'émission :** Maintenue à la valeur nominale stable (`8.5` à `11 dBm`), les paliers supérieurs (`19.5 dBm`) provoquant des micro-chutes de tension (*brownout*) sur certains lots de SuperMini.
 
 ---
+### 2(bis). Câblage Matériel UART (`Heltec_Dormoy` ↔ `ESP32-C3 SuperMini`)
+* **Firmware Heltec :** `MeshCore Companion Radio (USB Serial)` configuré sur le profil **EU/UK Narrow** (`869.618 MHz`, `BW 62.5 kHz`, `SF 8`, `CR 8`).
+* **Liaison série croisée (3,3 V TTL) :**
+  * `TX` Heltec (`GPIO 43`) ➔ `GPIO 21` (`HELTEC_RX` sur C3)
+  * `RX` Heltec (`GPIO 44`) ➔ `GPIO 20` (`HELTEC_TX` sur C3)
+  * `5V` / `GND` communs *(Note : maintenir `RST` de la C3 à la masse lors d'un flashage USB de la Heltec pour éviter le blocage de la ligne `RX0` par les diodes ESD).*
 
-## 3. Métrologie & Code d'Extraction RSSI Bas Niveau (`CYD`)
-
-Pour quantifier objectivement le gain en **dBm** avant et après modification de chaque nœud, la centrale **CYD (`main_CYD_1611.cpp`)** extrait l'en-tête matériel `wifi_pkt_rx_ctrl_t` placé en mémoire juste avant la charge utile par la pile ESP-IDF :
+### 3. Algorithme Glissant Anti-Vol & Gestion de Cadence
+Le microcontrôleur terrestre évalue en continu les trames reçues toutes les 10 secondes sur une **fenêtre glissante de 15 minutes** (calcul de distance géodésique de Haversine) :
+* **Mode Mouillage / Port (`⚓`) :** Si le voilier reste dans un rayon de **60 mètres** pendant 15 minutes (`SOG < 1,2 kt`), la publication Discord passe automatiquement à **1 message par heure** pour préserver la lisibilité du salon.
+* **Mode Navigation / Alerte Mouvement (`⚠️`) :** Dès qu'une dérive supérieure à **60 mètres** ou une vitesse `SOG >= 1,2 kt` est détectée, la passerelle bascule en suivi dynamique à **1 message toutes les 15 minutes** avec génération automatique d'un lien **Google Maps** cliquable.
+* **Mode Urgence Cale / Sécurité (`🚨`) :** Toute trame contenant le marqueur `ALERTE:` (voie d'eau `C3_cale` ou décrochage d'ancre) court-circuite les temporisations pour une publication **immédiate** sur Discord.
 
 ```cpp
 // Extraction de la métadonnée physique RSSI sans basculer en mode sniffer
@@ -103,3 +107,15 @@ Les valeurs temps réel sont supervisées directement sur l'écran tactile **`SC
 
 
 > **Analyse préliminaire (`C3_Piscine`) :** Avant modification, les paquets de la piscine nécessitaient obligatoirement le relais `C3_Cuisine` pour atteindre le salon. Analyse des relevés RF (Antenne quart d'onde 31 mm Elektor) : L'ajout du brin rigide de 31 mm apporte un gain net mesuré de +6 dB à +18 dB sur les nœuds intérieurs (C3_Mezzanine passe de -94 à -88 dBm, C3_Cuisine de -82 à -69 dBm, et C3_ChParent de -94 à -72 dBm). Sur la station extérieure C3_Piscine, qui était totalement inaudible en direct avec son antenne céramique CMS d'origine, le signal traverse désormais les parois du local technique et deux murs porteurs jusqu'au salon à -91 dBm (offrant une marge de 7 dB au-dessus du seuil de décrochage ESP-NOW de -98 dBm), tout en conservant C3_Cuisine comme relais redondant.
+
+
+
+
+
+
+
+
+
+
+
+
