@@ -110,48 +110,32 @@ Liste dimensionnée pour **1 console centrale** et **les sondes botaniques auton
 
 ---
 
-## 🔔 8. Supervision Déportée & Évolutions
-
-* **Passerelle Wi-Fi CYD :** Lors de la synchronisation horaire quotidienne (NTP Freebox) ou sur déclenchement manuel, le **CYD (`SmartDORMOY`)** dispose des registres RTC (`musa_humidite`, `mara_humidite`, `musa_lux`, `mara_lux`) prêts à être publiés via **Webhook Discord** ou **MQTT** avec alerte visuelle rouge dès qu'un seuil d'humidité critique est franchi.
-
----
-
 ## 🔔 8. Supervision à Distance & Notifications (Webhook Discord)
 
-Pour consulter l'état des plantes hors du domicile sans exposer de ports sur le réseau local ni dépendre d'un serveur tiers lourd, le **CYD (`SmartDORMOY`)** utilise un **Webhook Discord**.
+Pour consulter l'état des plantes hors du domicile sans solliciter la mémoire du **CYD (`SmartDORMOY`)**, **chaque sonde publie directement ses bilans sur Discord** via un **Webhook HTTPS** (`WiFiClientSecure`).
 
-### Architecture du flux déporté
+### Architecture & Planning d'envoi
 
-1. **Agrégation locale :** Le CYD centralise les trames ESP-NOW (`"PLAN"`) reçues des 6 sondes et compare chaque mesure aux seuils enregistrés en mémoire Flash (`Preferences` / NVS).
-2. **Passerelle Wi-Fi :** Lors d'une synchronisation programmée (ex. réveil quotidien NTP) ou d'un déclenchement manuel tactile, le CYD active temporairement sa connexion Wi-Fi.
-3. **Publication HTTPS (JSON Embed) :** Le CYD envoie une requête `HTTP POST` sécurisée (`WiFiClientSecure`) vers l'API Discord avec une carte formatée (*Embed*) :
-   * **Bannière verte (`#2ECC71`) :** Tous les paramètres (humidité du sol, exposition lumineuse, batterie) sont nominaux.
-   * **Bannière rouge (`#E74C3C`) :** Au moins une plante présente un taux d'humidité inférieur à son seuil critique.
+1. **Synchronisation NTP :** Lors d'une connexion Wi-Fi, la sonde recale son horloge interne sur le fuseau horaire français (`Europe/Paris` via `pool.ntp.org`) afin de caler son sommeil profond.
+2. **Bilan matinal systématique (06h30) :** Envoi d'une carte (*Embed*) *"☀️ Bonjour !"* résumant l'état opérationnel de la sonde, l'humidité du sol (`%`), la luminosité (`lux`) et la tension batterie (`V` / `%`). La bannière est **verte** si tout est nominal, ou **rouge** si un arrosage est conseillé.
+3. **Contrôles intermédiaires intelligents (14h30 et 20h30) :**
+   * **Si l'humidité est supérieure au seuil :** La sonde met uniquement à jour le **CYD** en ESP-NOW (50 ms) et reste silencieuse sur Discord.
+   * **Si l'humidité passe sous le seuil critique :** La sonde se connecte au Wi-Fi et publie une **alerte rouge** immédiate (limitée à un seul envoi d'alerte par jour).
+4. **Silence nocturne (21h00 à 06h30) :** Aucune notification n'est envoyée durant la nuit.
 
-### Exemple de charge utile JSON générée par le CYD
+### Exemple de charge utile JSON générée par une sonde
 
 ```json
 {
-  "username": "SmartDORMOY",
+  "username": "SmartDORMOY Botanique",
   "embeds": [
     {
-      "title": "⚠️ Arrosage requis !",
-      "description": "🌱 **Bilan Botanique SmartDORMOY**\n🚨 **Monstera** : Eau `22%` (seuil 35%) | Lum `1850 lx` | Bat `3.24V`\n✅ **Ficus** : Eau `48%` (seuil 30%) | Lum `2400 lx` | Bat `3.28V`",
+      "title": "☀️ Bonjour ! Bilan 06h30 — Musa Dwarf",
+      "description": "✅ **Sonde opérationnelle**\n💧 Humidité sol : **37%** (seuil 45%)\n☀️ Luminosité : **1 lux**\n🔋 Batterie : **3.85 V (60%)**\n⚠️ **Arrosage conseillé dès ce matin !**",
       "color": 15158332
     }
   ]
 }
 ```
 
-### Sécurité & Gestion des identifiants (`secrets.h`)
 
-Afin de ne jamais exposer le jeton du Webhook Discord ni les identifiants Wi-Fi sur le dépôt GitHub, ces constantes doivent être isolées dans un fichier `secrets.h` ignoré par Git (`.gitignore`) :
-
-```cpp
-// Fichier : include/secrets.h (NE PAS COMMITER SUR GITHUB)
-#pragma once
-
-const char* SECRET_WIFI_SSID     = "VOTRE_SSID_WIFI";
-const char* SECRET_WIFI_PASS     = "VOTRE_MOT_DE_PASSE";
-const char* DISCORD_WEBHOOK_URL  = "https://discord.com";
-```
