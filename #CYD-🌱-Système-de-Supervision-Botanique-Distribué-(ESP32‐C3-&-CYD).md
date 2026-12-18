@@ -138,4 +138,29 @@ Pour consulter l'état des plantes hors du domicile sans solliciter la mémoire 
 }
 ```
 
+## 🔄 9. Mises à Jour Sans Fil (Pull OTA via GitHub) & Diagnostic Embarqué (`v101`)
+
+Afin de faire évoluer les micrologiciels des sondes botaniques (`C3_MusaDwarf` et `C3_Maranta`) **sans ouvrir leurs boîtiers étanches ni déterrer les capteurs**, le système intègre un mécanisme de mise à jour *Over-The-Air* inversé (**Pull OTA**) basé sur l'API brute de GitHub (`githubusercontent.com`) et la bibliothèque native `HTTPUpdate.h`.
+
+---
+
+### 9.1. Pourquoi une architecture « Pull OTA » plutôt qu'un serveur OTA classique ?
+
+* **Contrainte du *Deep Sleep* :** En fonctionnement nominal, les sondes ESP32-C3 coupent totalement leur modem Wi-Fi pendant plus de 99,9 % du temps (`< 60 µA`). Un ordinateur local ne peut donc pas initier de connexion *push* (type `ArduinoOTA`) vers une adresse IP injoignable.
+* **Principe du *Pull OTA* :** C'est chaque sonde qui, lorsqu'elle est déjà connectée au réseau Wi-Fi invité (`Freebox-657D14-invité`) pour sa synchronisation horaire NTP nocturne de **00h30** (ou immédiatement lors d'un appui manuel sur le bouton physique `RST`), interroge le dépôt GitHub, compare le numéro de version distant à sa propre version compilée (`FW_VERSION`), télécharge son nouveau binaire en HTTPS et bascule automatiquement sur la nouvelle partition.
+
+---
+
+### 9.2. Arborescence du Dépôt Distribué (`Nicognap/CYD_project`)
+
+Le mécanisme repose sur un dossier dédié `/ota/` hébergé sur la branche `main` du dépôt public :
+
+```text
+Nicognap/CYD_project/
+└── ota/
+    ├── version.txt    # Fichier texte brut contenant uniquement le numéro de version cible (ex: 102)
+    ├── musa.bin       # Binaire applicatif compilé pour C3_MusaDwarf (ex: 850 Ko)
+    └── maranta.bin    # Binaire applicatif compilé pour C3_Maranta (ex: 850 Ko)
+
+
 
